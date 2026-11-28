@@ -1041,7 +1041,7 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                     // Dropdown menu
                     const menu = document.createElement('div');
                     menu.className = 'np-custom-select-menu';
-                    menu.style.cssText = 'display: none !important; position: absolute !important; top: calc(100% + 4px) !important; left: 0 !important; width: 100% !important; max-height: 250px !important; overflow-y: auto !important; background: #120e24 !important; border: 1.5px solid #C268F2 !important; border-radius: 10px !important; box-shadow: 0 16px 45px rgba(0, 0, 0, 0.95), 0 0 25px rgba(194, 104, 242, 0.35) !important; z-index: 9999999 !important; padding: 4px !important; box-sizing: border-box !important; backdrop-filter: blur(12px) !important;';
+                    menu.style.cssText = 'position: absolute !important; top: calc(100% + 4px) !important; left: 0 !important; width: 100% !important; max-height: 250px !important; overflow-y: auto !important; background: #120e24 !important; border: 1.5px solid #C268F2 !important; border-radius: 10px !important; box-shadow: 0 16px 45px rgba(0, 0, 0, 0.95), 0 0 25px rgba(194, 104, 242, 0.35) !important; z-index: 9999999 !important; padding: 4px !important; box-sizing: border-box !important; backdrop-filter: blur(12px) !important;';
 
                     function syncOptions() {
                         menu.innerHTML = '';
@@ -1077,6 +1077,9 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                                 e.stopPropagation();
                                 select.selectedIndex = idx;
                                 select.value = opt.value;
+                                for (let i = 0; i < select.options.length; i++) {
+                                    select.options[i].selected = (i === idx);
+                                }
                                 if (window.jQuery) {
                                     window.jQuery(select).val(opt.value).trigger('change');
                                 }
@@ -1095,7 +1098,11 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                     optObserver.observe(select, { childList: true, subtree: true, characterData: true });
 
                     function openSelect() {
-                        document.querySelectorAll('.np-custom-select-menu').forEach(m => m.style.display = 'none');
+                        document.querySelectorAll('.np-custom-select-menu').forEach(m => {
+                            m.classList.remove('np-menu-open');
+                            m.style.setProperty('display', 'none', 'important');
+                        });
+                        document.querySelectorAll('.np-custom-select-wrap').forEach(w => w.classList.remove('open'));
                         document.querySelectorAll('.np-custom-select-arrow').forEach(a => a.style.transform = 'translateY(-50%) rotate(0deg)');
                         document.querySelectorAll('.np-custom-select-trigger').forEach(t => {
                             t.style.borderColor = 'rgba(194, 104, 242, 0.45)';
@@ -1103,14 +1110,18 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                         });
 
                         syncOptions();
-                        menu.style.display = 'block';
+                        menu.classList.add('np-menu-open');
+                        container.classList.add('open');
+                        menu.style.setProperty('display', 'block', 'important');
                         trigger.style.borderColor = '#C268F2';
                         trigger.style.boxShadow = '0 0 16px rgba(194, 104, 242, 0.45)';
                         arrowSpan.style.transform = 'translateY(-50%) rotate(180deg)';
                     }
 
                     function closeSelect() {
-                        menu.style.display = 'none';
+                        menu.classList.remove('np-menu-open');
+                        container.classList.remove('open');
+                        menu.style.setProperty('display', 'none', 'important');
                         trigger.style.borderColor = 'rgba(194, 104, 242, 0.45)';
                         trigger.style.boxShadow = 'none';
                         arrowSpan.style.transform = 'translateY(-50%) rotate(0deg)';
@@ -1118,7 +1129,7 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
 
                     trigger.onclick = function(e) {
                         e.stopPropagation();
-                        if (menu.style.display === 'block') {
+                        if (menu.classList.contains('np-menu-open') || window.getComputedStyle(menu).display === 'block') {
                             closeSelect();
                         } else {
                             openSelect();
@@ -1133,13 +1144,19 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                 });
             }
 
-            document.addEventListener('click', function() {
-                document.querySelectorAll('.np-custom-select-menu').forEach(m => m.style.display = 'none');
-                document.querySelectorAll('.np-custom-select-arrow').forEach(a => a.style.transform = 'translateY(-50%) rotate(0deg)');
-                document.querySelectorAll('.np-custom-select-trigger').forEach(t => {
-                    t.style.borderColor = 'rgba(194, 104, 242, 0.4)';
-                    t.style.boxShadow = 'none';
-                });
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.np-custom-select-wrap')) {
+                    document.querySelectorAll('.np-custom-select-menu').forEach(m => {
+                        m.classList.remove('np-menu-open');
+                        m.style.setProperty('display', 'none', 'important');
+                    });
+                    document.querySelectorAll('.np-custom-select-wrap').forEach(w => w.classList.remove('open'));
+                    document.querySelectorAll('.np-custom-select-arrow').forEach(a => a.style.transform = 'translateY(-50%) rotate(0deg)');
+                    document.querySelectorAll('.np-custom-select-trigger').forEach(t => {
+                        t.style.borderColor = 'rgba(194, 104, 242, 0.4)';
+                        t.style.boxShadow = 'none';
+                    });
+                }
             });
 
             // IMAGE PREVIEW MODAL FOR FILE MANAGER (PNG, JPG, GIF, WEBP, SVG)
@@ -1288,6 +1305,319 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                         openImageModal(serverId, fullPath, fileName);
                     });
                 });
+            }
+
+            // ============================================================
+            // FOLDER UPLOAD SYSTEM FOR FILE MANAGER
+            // ============================================================
+            async function handleFolderUploadProcess(serverId, files) {
+                const hash = window.location.hash || '';
+                let currentDir = hash.replace(/^#\/?/, '/').trim();
+                if (!currentDir.startsWith('/')) currentDir = '/' + currentDir;
+                if (currentDir.length > 1 && currentDir.endsWith('/')) {
+                    currentDir = currentDir.slice(0, -1);
+                }
+                if (!currentDir) currentDir = '/';
+
+                const rootFolder = files[0].webkitRelativePath ? files[0].webkitRelativePath.split('/')[0] : 'folder';
+                const totalFiles = files.length;
+
+                let toast = document.getElementById('np-folder-progress-toast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'np-folder-progress-toast';
+                    toast.style.cssText = 'position: fixed; bottom: 24px; right: 24px; min-width: 340px; max-width: 440px; background: #120e24; border: 1.5px solid #C268F2; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.85), 0 0 25px rgba(194,104,242,0.4); z-index: 99999999; padding: 18px 20px; color: #fff; font-family: inherit; backdrop-filter: blur(12px); transition: all 0.3s ease;';
+                    document.body.appendChild(toast);
+                }
+
+                function updateProgress(title, detail, percent, isDone, isError) {
+                    toast.style.display = 'block';
+                    toast.style.borderColor = isError ? '#ff4d4d' : (isDone ? '#10b981' : '#C268F2');
+                    toast.innerHTML = `
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                            <div style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+                                ${isDone ? '<span style="color:#10b981; font-size:1.2rem;">✓</span>' : (isError ? '<span style="color:#ff4d4d; font-size:1.2rem;">⚠</span>' : '<span style="display:inline-block; animation:npSpin 1s linear infinite;">⏳</span>')}
+                                <span>${title}</span>
+                            </div>
+                            <span style="font-size:0.8rem; font-weight:700; color:${isError ? '#ff4d4d' : (isDone ? '#10b981' : '#C268F2')};">${percent}%</span>
+                        </div>
+                        <div style="font-size:0.82rem; color:#d1b8eb; margin-bottom:10px; word-break:break-all;">${detail}</div>
+                        <div style="width:100%; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden;">
+                            <div style="width:${percent}%; height:100%; background:${isError ? '#ff4d4d' : (isDone ? 'linear-gradient(135deg, #10b981, #059669)' : 'linear-gradient(135deg, #C268F2, #8A2BE2)')}; transition:width 0.2s ease;"></div>
+                        </div>
+                    `;
+                    if (isDone) {
+                        setTimeout(() => {
+                            toast.style.opacity = '0';
+                            setTimeout(() => { if (toast) toast.style.display = 'none'; toast.style.opacity = '1'; }, 400);
+                        }, 3500);
+                    }
+                }
+
+                updateProgress(`Uploading folder: ${rootFolder}`, `Scanning ${totalFiles} files...`, 5, false, false);
+
+                try {
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    const xsrfCookie = document.cookie.split('; ').find(row => row.startsWith('XSRF-TOKEN='))?.split('=')[1];
+                    const xsrf = xsrfCookie ? decodeURIComponent(xsrfCookie) : '';
+
+                    // 1. Collect and create unique directory tree
+                    const dirSet = new Set();
+                    files.forEach(f => {
+                        const rel = f.webkitRelativePath || f.name;
+                        const parts = rel.split('/');
+                        parts.pop(); // remove file name
+                        if (parts.length > 0) {
+                            let cumulative = '';
+                            for (const part of parts) {
+                                cumulative = cumulative ? `${cumulative}/${part}` : part;
+                                dirSet.add(cumulative);
+                            }
+                        }
+                    });
+
+                    const sortedDirs = Array.from(dirSet).sort((a, b) => a.split('/').length - b.split('/').length);
+                    updateProgress(`Creating folder structure`, `Creating ${sortedDirs.length} folders...`, 15, false, false);
+
+                    for (const dir of sortedDirs) {
+                        const parts = dir.split('/');
+                        const folderName = parts.pop();
+                        const parentRel = parts.join('/');
+                        let targetRoot = currentDir === '/' ? '' : currentDir;
+                        if (parentRel) {
+                            targetRoot = `${targetRoot}/${parentRel}`;
+                        }
+                        if (!targetRoot) targetRoot = '/';
+
+                        try {
+                            await fetch(`/api/client/servers/${serverId}/files/create-folder`, {
+                                method: 'POST',
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'Content-Type': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'X-CSRF-TOKEN': csrf || '',
+                                    'X-XSRF-TOKEN': xsrf
+                                },
+                                body: JSON.stringify({ name: folderName, root: targetRoot })
+                            });
+                        } catch (err) {
+                            // Directory may already exist
+                        }
+                    }
+
+                    // 2. Group files by destination folder
+                    const groups = new Map();
+                    files.forEach(f => {
+                        const rel = f.webkitRelativePath || f.name;
+                        const parts = rel.split('/');
+                        parts.pop();
+                        const subDir = parts.join('/');
+                        let destDir = currentDir === '/' ? '' : currentDir;
+                        if (subDir) {
+                            destDir = `${destDir}/${subDir}`;
+                        }
+                        if (!destDir) destDir = '/';
+
+                        if (!groups.has(destDir)) {
+                            groups.set(destDir, []);
+                        }
+                        groups.get(destDir).push(f);
+                    });
+
+                    // 3. Upload files for each destination directory
+                    let uploadedCount = 0;
+                    for (const [targetPath, dirFiles] of groups.entries()) {
+                        const urlRes = await fetch(`/api/client/servers/${serverId}/files/upload?directory=${encodeURIComponent(targetPath)}`, {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': csrf || '',
+                                'X-XSRF-TOKEN': xsrf
+                            }
+                        });
+                        const urlJson = await urlRes.json();
+                        let uploadUrl = urlJson?.attributes?.url;
+                        if (!uploadUrl) {
+                            throw new Error('Failed to obtain signed upload URL');
+                        }
+                        if (!uploadUrl.includes('directory=')) {
+                            uploadUrl += `&directory=${encodeURIComponent(targetPath)}`;
+                        }
+
+                        // Upload in batches of 5
+                        for (let i = 0; i < dirFiles.length; i += 5) {
+                            const chunk = dirFiles.slice(i, i + 5);
+                            const formData = new FormData();
+                            chunk.forEach(file => {
+                                formData.append('files', file, file.name);
+                            });
+
+                            const upRes = await fetch(uploadUrl, {
+                                method: 'POST',
+                                body: formData
+                            });
+
+                            if (!upRes.ok) {
+                                throw new Error(`Upload failed with status ${upRes.status}`);
+                            }
+
+                            uploadedCount += chunk.length;
+                            const pct = Math.min(95, Math.round(20 + (uploadedCount / totalFiles) * 75));
+                            updateProgress(`Uploading ${rootFolder}`, `Uploaded ${uploadedCount}/${totalFiles} files (${targetPath})`, pct, false, false);
+                        }
+                    }
+
+                    updateProgress(`Folder Upload Complete`, `Successfully uploaded "${rootFolder}" (${totalFiles} files)`, 100, true, false);
+
+                    // Refresh file list
+                    setTimeout(() => {
+                        const breadcrumbs = document.querySelectorAll('div[class*="flex"] a');
+                        if (breadcrumbs.length > 0) {
+                            breadcrumbs[breadcrumbs.length - 1].click();
+                        } else {
+                            window.location.reload();
+                        }
+                    }, 1200);
+
+                } catch (err) {
+                    console.error('Folder upload error:', err);
+                    updateProgress('Folder Upload Failed', err.message || 'An error occurred during upload', 100, false, true);
+                }
+            }
+
+            function initFolderUpload() {
+                const path = window.location.pathname;
+                if (!path.includes('/files') || path.includes('/files/new') || path.includes('/files/edit')) {
+                    return;
+                }
+
+                const match = path.match(/\/server\/([a-zA-Z0-9]+)/);
+                const serverId = match ? match[1] : null;
+                if (!serverId) return;
+
+                const uploadBtn = Array.from(document.querySelectorAll('button')).find(b => {
+                    const txt = b.innerText.trim();
+                    return txt === 'Upload' || txt === 'Upload File';
+                });
+
+                if (!uploadBtn) return;
+                const container = uploadBtn.parentElement;
+                if (!container) return;
+
+                // Rename 'Upload' to 'Upload File'
+                if (uploadBtn.innerText.trim() === 'Upload') {
+                    uploadBtn.innerText = 'Upload File';
+                }
+
+                // Inject Folder Upload Button if missing
+                if (!document.getElementById('np-folder-upload-btn')) {
+                    let folderInput = document.getElementById('np-folder-upload-input');
+                    if (!folderInput) {
+                        folderInput = document.createElement('input');
+                        folderInput.type = 'file';
+                        folderInput.id = 'np-folder-upload-input';
+                        folderInput.webkitdirectory = true;
+                        folderInput.setAttribute('webkitdirectory', '');
+                        folderInput.setAttribute('directory', '');
+                        folderInput.multiple = true;
+                        folderInput.style.display = 'none';
+                        document.body.appendChild(folderInput);
+
+                        folderInput.onchange = async function(e) {
+                            const files = Array.from(e.target.files);
+                            if (files && files.length > 0) {
+                                await handleFolderUploadProcess(serverId, files);
+                            }
+                        };
+                    }
+
+                    const folderBtn = document.createElement('button');
+                    folderBtn.id = 'np-folder-upload-btn';
+                    folderBtn.className = uploadBtn.className || 'style-module_tpzh9TL4 style-module_G19Z2bxH';
+                    folderBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px; vertical-align:text-top;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><polyline points="12 11 12 17"></polyline><polyline points="9 14 12 11 15 14"></polyline></svg>Upload Folder';
+                    folderBtn.title = 'Upload an entire folder and all nested files';
+                    folderBtn.style.cssText = 'display: inline-flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;';
+
+                    folderBtn.onclick = function(e) {
+                        e.preventDefault();
+                        folderInput.value = '';
+                        folderInput.click();
+                    };
+
+                    uploadBtn.parentNode.insertBefore(folderBtn, uploadBtn.nextSibling);
+                }
+
+                // Support Drag and Drop Folders onto the file manager
+                if (!window.__npFolderDndSetup) {
+                    window.__npFolderDndSetup = true;
+
+                    document.addEventListener('dragover', function(e) {
+                        if (window.location.pathname.includes('/files')) {
+                            e.preventDefault();
+                        }
+                    });
+
+                    document.addEventListener('drop', async function(e) {
+                        if (!window.location.pathname.includes('/files') || window.location.pathname.includes('/files/edit')) return;
+                        const items = e.dataTransfer && e.dataTransfer.items;
+                        if (!items || items.length === 0) return;
+
+                        let hasDir = false;
+                        for (let i = 0; i < items.length; i++) {
+                            const entry = items[i].webkitGetAsEntry ? items[i].webkitGetAsEntry() : null;
+                            if (entry && entry.isDirectory) {
+                                hasDir = true;
+                                break;
+                            }
+                        }
+
+                        if (hasDir) {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            const files = [];
+                            const scanEntry = (entry, path = '') => {
+                                return new Promise((resolve) => {
+                                    if (entry.isFile) {
+                                        entry.file(f => {
+                                            Object.defineProperty(f, 'webkitRelativePath', {
+                                                value: path + f.name,
+                                                writable: false
+                                            });
+                                            files.push(f);
+                                            resolve();
+                                        }, () => resolve());
+                                    } else if (entry.isDirectory) {
+                                        const dirReader = entry.createReader();
+                                        dirReader.readEntries(async entries => {
+                                            for (const child of entries) {
+                                                await scanEntry(child, path + entry.name + '/');
+                                            }
+                                            resolve();
+                                        }, () => resolve());
+                                    } else {
+                                        resolve();
+                                    }
+                                });
+                            };
+
+                            for (let i = 0; i < items.length; i++) {
+                                const entry = items[i].webkitGetAsEntry ? items[i].webkitGetAsEntry() : null;
+                                if (entry) {
+                                    await scanEntry(entry, '');
+                                }
+                            }
+
+                            if (files.length > 0) {
+                                const currentServerMatch = window.location.pathname.match(/\/server\/([a-zA-Z0-9]+)/);
+                                if (currentServerMatch) {
+                                    await handleFolderUploadProcess(currentServerMatch[1], files);
+                                }
+                            }
+                        }
+                    });
+                }
             }
 
             // SPA Navigation Interceptors (React Router history.pushState & history.replaceState)
@@ -1790,6 +2120,7 @@ window.NP_VPS_IP = window.NP_VPS_IP || '213.136.89.90';
                 injectDomainManager();
                 initCustomSelects();
                 initFileManagerImagePreview();
+                initFolderUpload();
                 syncToggles();
                 enforceVpsIpDisplay();
                 initMarkdownPreview();

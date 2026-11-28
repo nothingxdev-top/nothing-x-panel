@@ -835,6 +835,10 @@ admin_css = """<!-- Nothing Admin Theme -->
                 box-sizing: border-box !important;
                 backdrop-filter: blur(12px) !important;
             }
+            .np-custom-select-menu.np-menu-open,
+            .np-custom-select-wrap.open .np-custom-select-menu {
+                display: block !important;
+            }
             .np-custom-select-menu::-webkit-scrollbar {
                 width: 6px !important;
             }
@@ -1010,6 +1014,9 @@ admin_js = """<!-- Nothing Admin Custom Select & Real-time Sanitizer -->
                                 e.stopPropagation();
                                 select.selectedIndex = idx;
                                 select.value = opt.value;
+                                for (var i = 0; i < select.options.length; i++) {
+                                    select.options[i].selected = (i === idx);
+                                }
                                 if (window.jQuery) {
                                     window.jQuery(select).val(opt.value).trigger('change');
                                 }
@@ -1027,7 +1034,11 @@ admin_js = """<!-- Nothing Admin Custom Select & Real-time Sanitizer -->
                     optObserver.observe(select, { childList: true, subtree: true, characterData: true });
 
                     function openSelect() {
-                        document.querySelectorAll('.np-custom-select-menu').forEach(function(m) { m.style.display = 'none'; });
+                        document.querySelectorAll('.np-custom-select-menu').forEach(function(m) {
+                            m.classList.remove('np-menu-open');
+                            m.style.setProperty('display', 'none', 'important');
+                        });
+                        document.querySelectorAll('.np-custom-select-wrap').forEach(function(w) { w.classList.remove('open'); });
                         document.querySelectorAll('.np-custom-select-arrow').forEach(function(a) { a.style.transform = 'translateY(-50%) rotate(0deg)'; });
                         document.querySelectorAll('.np-custom-select-trigger').forEach(function(t) {
                             t.style.borderColor = 'rgba(194, 104, 242, 0.45)';
@@ -1035,14 +1046,18 @@ admin_js = """<!-- Nothing Admin Custom Select & Real-time Sanitizer -->
                         });
 
                         syncOptions();
-                        menu.style.display = 'block';
+                        menu.classList.add('np-menu-open');
+                        container.classList.add('open');
+                        menu.style.setProperty('display', 'block', 'important');
                         trigger.style.borderColor = '#C268F2';
                         trigger.style.boxShadow = '0 0 16px rgba(194, 104, 242, 0.45)';
                         arrowSpan.style.transform = 'translateY(-50%) rotate(180deg)';
                     }
 
                     function closeSelect() {
-                        menu.style.display = 'none';
+                        menu.classList.remove('np-menu-open');
+                        container.classList.remove('open');
+                        menu.style.setProperty('display', 'none', 'important');
                         trigger.style.borderColor = 'rgba(194, 104, 242, 0.45)';
                         trigger.style.boxShadow = 'none';
                         arrowSpan.style.transform = 'translateY(-50%) rotate(0deg)';
@@ -1050,7 +1065,7 @@ admin_js = """<!-- Nothing Admin Custom Select & Real-time Sanitizer -->
 
                     trigger.onclick = function(e) {
                         e.stopPropagation();
-                        if (menu.style.display === 'block') {
+                        if (menu.classList.contains('np-menu-open') || window.getComputedStyle(menu).display === 'block') {
                             closeSelect();
                         } else {
                             openSelect();
@@ -1067,7 +1082,11 @@ admin_js = """<!-- Nothing Admin Custom Select & Real-time Sanitizer -->
 
             document.addEventListener('click', function(e) {
                 if (!e.target.closest('.np-custom-select-wrap')) {
-                    document.querySelectorAll('.np-custom-select-menu').forEach(function(m) { m.style.display = 'none'; });
+                    document.querySelectorAll('.np-custom-select-menu').forEach(function(m) {
+                        m.classList.remove('np-menu-open');
+                        m.style.setProperty('display', 'none', 'important');
+                    });
+                    document.querySelectorAll('.np-custom-select-wrap').forEach(function(w) { w.classList.remove('open'); });
                     document.querySelectorAll('.np-custom-select-arrow').forEach(function(a) { a.style.transform = 'translateY(-50%) rotate(0deg)'; });
                     document.querySelectorAll('.np-custom-select-trigger').forEach(function(t) {
                         t.style.borderColor = 'rgba(194, 104, 242, 0.45)';
