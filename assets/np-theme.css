@@ -162,9 +162,10 @@
                 height: 88px !important;
                 margin: 0 auto 1.75rem auto !important;
                 background-image: url("/assets/logo.png") !important;
-                background-size: cover !important;
+                background-size: 82% !important;
                 background-repeat: no-repeat !important;
                 background-position: center center !important;
+                background-color: #0b0714 !important;
                 border-radius: 50% !important;
                 border: 2.5px solid #C268F2 !important;
                 box-shadow: 0 0 25px rgba(194, 104, 242, 0.75), inset 0 0 12px rgba(194, 104, 242, 0.35) !important;
