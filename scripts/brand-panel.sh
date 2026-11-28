@@ -283,8 +283,12 @@ for asset in np-theme.css np-theme.js; do
         cp "$SCRIPT_DIR/../assets/$asset" "$PANEL_DIR/public/assets/$asset"
     elif [ -f "$SCRIPT_DIR/assets/$asset" ]; then
         cp "$SCRIPT_DIR/assets/$asset" "$PANEL_DIR/public/assets/$asset"
+    elif [ -f "/tmp/$asset" ]; then
+        cp "/tmp/$asset" "$PANEL_DIR/public/assets/$asset"
     elif [ -f "/usr/local/share/nothing-panel/assets/$asset" ]; then
         cp "/usr/local/share/nothing-panel/assets/$asset" "$PANEL_DIR/public/assets/$asset"
+    elif [ -f "$PANEL_DIR/public/assets/$asset" ]; then
+        :
     else
         curl -fsSL "$REPO_RAW/assets/$asset" -o "$PANEL_DIR/public/assets/$asset"
     fi
